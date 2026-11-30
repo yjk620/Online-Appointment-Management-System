@@ -1,6 +1,6 @@
 # Online Appointment Management System
 
-A CPS714 prototype for booking appointments, built with React, TypeScript, Flask and SQLite.
+A CPS714 prototype for booking appointments, built with React, TypeScript, Flask and SQLite. The submission runs locally with React/Vite calling the Flask API; Flask uses Python sqlite3 directly (no ORM).
 
 - **Clients** find a provider, book an open time, and reschedule, cancel or review past appointments.
 - **Providers** add, edit and remove 30-minute open times, see what's next, and mark appointments completed or no-show.
@@ -33,11 +33,15 @@ Only the first two lines are one-time setup. `--debug` restarts the server when 
 **Frontend**, from the `frontend` folder:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
 Open http://localhost:5173. Port 5000 is only the API: Vite forwards `/api` requests to it.
+
+If port 5000 is occupied (for example by AirPlay Receiver on macOS), start Flask
+with `--port 5001` and change the `/api` proxy target in `frontend/vite.config.ts`
+to `http://127.0.0.1:5001`. Keep the frontend and backend port settings consistent.
 
 ## Accounts and sample data
 
@@ -46,7 +50,7 @@ The database (`backend/appointments.db`) is created on first start and is not in
 | Command | What it does |
 | --- | --- |
 | `.\.venv\Scripts\python.exe -m flask --app app admin create` | Creates an admin account. It asks for a name, email and password |
-| `.\.venv\Scripts\python.exe -m flask --app app sample seed` | Adds sample clients, providers, appointments and applications covering every edge case. Run it again to refresh the times. Local testing only |
+| `.\.venv\Scripts\python.exe -m flask --app app sample seed` | Adds sample clients, providers, appointments and applications for representative workflows and edge cases. Run it again to refresh the times. Local testing only |
 | `.\.venv\Scripts\python.exe -m flask --app app sample remove` | Deletes the sample data and keeps everything else |
 
 Sample accounts sign in with `password123`, for example `provider@edge.example.invalid` or `casey@edge.example.invalid`. [docs/SAMPLE_DATA.md](docs/SAMPLE_DATA.md) lists what each one covers.
@@ -54,20 +58,32 @@ Sample accounts sign in with `password123`, for example `provider@edge.example.i
 ## Tests
 
 ```bash
-cd backend && python -m unittest discover -s tests   # use the .venv Python
-cd frontend && npm test
+# From the repository root (macOS / Linux):
+cd backend
+.venv/bin/python -m unittest discover -s tests -v
+cd ../frontend
+npm test
+npm run build
 ```
 
-Manual acceptance checks are in [docs/TEST_CASES.md](docs/TEST_CASES.md).
+On Windows, use `.\.venv\Scripts\python.exe` instead of `.venv/bin/python`.
+`npm test` needs Node 22.12+ (the project uses Node's built-in test runner).
+Manual acceptance checks and recorded results are in [docs/TEST_CASES.md](docs/TEST_CASES.md).
 
-## Deploy (Railway)
+## Submission and demo
 
-The `Dockerfile` builds the React site and serves it with the API from one address (`backend/serve.py`, run by gunicorn). Railway builds it from `railway.json` and checks `/api/health`. The service needs:
+This project is submitted as a local prototype, not a hosted deployment. Run both
+servers above and use the Vite address. `npm run build` validates the production
+frontend build; it does not start the API or provide a deployment service.
 
-- A volume. The database lives on it, so data survives redeploys.
-- `APPOINTMENTS_SECRET_KEY` set to a long random value, so restarts don't sign everyone out.
+Use separate browser profiles or an incognito window to demonstrate client,
+provider and admin accounts. Seed sample data and create an admin before the demo.
+Do not use the published sample passwords for real accounts.
 
-The server refuses to start without either. Create the first admin from Railway's shell with `flask admin create`; `flask providers seed-demo` adds four demo providers. Don't run `sample seed` there: its accounts have a published password.
+SQLite data persists in the configured database file. `APPOINTMENTS_DATABASE` can
+select a separate test/demo file; `APPOINTMENTS_SECRET_KEY` can keep local sessions
+valid across server restarts. Without a fixed secret, restarting Flask may require
+signing in again. Stop both terminals with Ctrl+C when finished.
 
 ## Project layout
 
