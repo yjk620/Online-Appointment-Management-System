@@ -1,5 +1,36 @@
 # Consolidated test cases
 
+## Final local-submission verification - November 30, 2026
+
+- Backend: 85 unittest methods passed using temporary SQLite databases.
+- Frontend: 18 Node test-runner cases passed.
+- Production frontend: TypeScript/Vite build passed.
+- Browser integration used real Flask (5091) and Vite (5191), a disposable sample
+  database, Chrome, and separate client/provider/admin sessions. Passed: client
+  registration/login; provider slot creation; provider search/calendar booking;
+  rescheduling; cancellation and retained history; provider Completed outcome;
+  admin appointment listing/user search; role rejection; sign-out; and mobile
+  horizontal-overflow checks. No browser page errors were observed.
+- This is local prototype verification, not hosted deployment certification.
+  A complete screen-reader/keyboard accessibility audit and team acceptance
+  sign-off are not claimed. Historical results below retain their original dates.
+
+| Feature group | Automated evidence |
+| --- | --- |
+| Registration and roles | `test_registration.py`, `test_account_types.py` |
+| Login/logout/session | `test_login.py` |
+| Provider directory and seeds | `test_providers.py`, `provider-search.test.ts` |
+| Booking and upcoming list | `test_booking.py`, `test_upcoming.py` |
+| Cancellation/rescheduling | `test_modification.py` |
+| Availability creation/edit/removal and history | `test_availability.py`, `test_availability_editing.py` |
+| Provider outcomes and client history | `test_appointment_management.py` |
+| Admin approvals/summary/directory/appointments | `test_admin.py` |
+| Sample dataset lifecycle | `test_sample_data.py` |
+| Dashboard dates/grouping/filter rules | `client-dashboard.test.ts`, `provider-dashboard.test.ts` |
+| Database and health | `test_setup.py` |
+
+Backend paths are under `backend/tests`; frontend paths under `frontend/tests`.
+
 This is the test-case index for the prototype. Automated tests remain grouped by
 feature in `backend/tests`; consolidation means one place to find the cases,
 expected behaviour, requirement coverage and execution instructions, not one huge

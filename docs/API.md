@@ -12,7 +12,7 @@ shows them in the viewer's local time zone.
 
 | Method | Route | Who | Request / result |
 | --- | --- | --- | --- |
-| GET | `/api/health` | Anyone | `{"status": "ok", "database": "ok"}`; used by Railway's health check |
+| GET | `/api/health` | Anyone | `{"status": "ok", "database": "ok"}`; confirms the local API and database are available |
 | POST | `/api/register` | Anyone | `name`, `email`, `password` (8+ characters), `account_type`: `client` or `provider`. Providers wait for approval |
 | POST | `/api/login` | Anyone | `email`, `password`. Pending providers can't sign in |
 | GET | `/api/session` | Signed in | The current user, or 401 |
