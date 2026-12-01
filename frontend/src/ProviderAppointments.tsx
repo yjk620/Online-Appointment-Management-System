@@ -39,20 +39,21 @@ export default function ProviderAppointments({ refreshVersion = 0 }: { refreshVe
   useEffect(() => { void load() }, [refreshVersion])
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 60000); return () => window.clearInterval(timer) }, [])
 
-  async function saveStatus() {
-    if (!pending || busy) return
+  // status 'scheduled' undoes an outcome; the appointment returns to Needs an outcome.
+  async function saveStatus({ id, status }: { id: number; status: string }) {
+    if (busy) return
     setBusy(true); setActionError(''); setNotice('')
     try {
-      const response = await fetch(`/api/provider/appointments/${pending.id}/status`, {
-        method: 'PATCH', headers, body: JSON.stringify({ status: pending.status }),
+      const response = await fetch(`/api/provider/appointments/${id}/status`, {
+        method: 'PATCH', headers, body: JSON.stringify({ status }),
       })
       if (response.status === 401) { window.location.replace('/login'); return }
       const result = await response.json() as { error?: string }
-      if (!response.ok) { setActionError(result.error ?? 'Could not update this appointment. Please retry.'); return }
-      setNotice(`Confirmation #${pending.id} marked ${pending.status === 'no-show' ? 'as a no-show' : 'completed'}.`)
+      if (!response.ok) { (status === 'scheduled' ? setError : setActionError)(result.error ?? 'Could not update this appointment. Please retry.'); return }
+      setNotice(status === 'scheduled' ? `Outcome undone. Confirmation #${id} needs an outcome again.` : `Confirmation #${id} marked ${status === 'no-show' ? 'as a no-show' : 'completed'}.`)
       setPending(null)
       await load()
-    } catch { setActionError('Could not update this appointment. Please retry.') }
+    } catch { (status === 'scheduled' ? setError : setActionError)('Could not update this appointment. Please retry.') }
     finally { setBusy(false) }
   }
 
@@ -71,13 +72,16 @@ export default function ProviderAppointments({ refreshVersion = 0 }: { refreshVe
         <button type="button" disabled={busy} onClick={() => { setActionError(''); setPending({ id: item.id, status: 'completed' }) }}>Mark completed</button>
         <button type="button" className="secondary" disabled={busy} onClick={() => { setActionError(''); setPending({ id: item.id, status: 'no-show' }) }}>Mark no-show</button>
       </div> : <div className="appointment-change" role="group" aria-label="Confirm outcome">
-        <p>Mark {item.client_name} as {pending.status === 'no-show' ? 'a no-show' : 'completed'}? This can't be changed.</p>
+        <p>Mark {item.client_name} as {pending.status === 'no-show' ? 'a no-show' : 'completed'}? You can undo this from History.</p>
         {actionError && <p role="alert">{actionError}</p>}
         <div className="appointment-actions">
-          <button type="button" disabled={busy} onClick={() => void saveStatus()}>{busy ? 'Saving...' : pending.status === 'no-show' ? 'Mark no-show' : 'Mark completed'}</button>
+          <button type="button" disabled={busy} onClick={() => void saveStatus(pending)}>{busy ? 'Saving...' : pending.status === 'no-show' ? 'Mark no-show' : 'Mark completed'}</button>
           <button type="button" className="secondary" disabled={busy} onClick={() => setPending(null)}>Keep scheduled</button>
         </div>
       </div>)}
+      {(item.status === 'completed' || item.status === 'no-show') && <div className="appointment-actions">
+        <button type="button" className="secondary" disabled={busy} onClick={() => void saveStatus({ id: item.id, status: 'scheduled' })}>Undo outcome</button>
+      </div>}
     </>
   }
 
