@@ -66,7 +66,7 @@ export default function ProviderAvailability({ slots, appointments, onChanged }:
       {editing && <p className="editing-note">Editing {whenLabel(editing.starts_at, editing.ends_at)}</p>}
       <div className="slot-form">
         <p><label htmlFor="slot-date">Date</label><input id="slot-date" type="date" min={localDay(new Date())} value={date} onChange={event => setDate(event.target.value)} required disabled={busy} /></p>
-        <p><label htmlFor="slot-time">Start time</label><input id="slot-time" type="time" step="1800" value={time} onChange={event => setTime(event.target.value)} required disabled={busy} /></p>
+        <p><label htmlFor="slot-time">Start time</label><input id="slot-time" type="time" min="00:00" step="1800" value={time} onChange={event => setTime(event.target.value)} required disabled={busy} /></p>
         <button type="submit" disabled={busy}>{busy ? 'Saving...' : editing ? 'Save' : 'Add slot'}</button>
       </div>
       {editing && <button type="button" className="link" disabled={busy} onClick={reset}>Cancel</button>}
