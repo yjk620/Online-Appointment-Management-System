@@ -3,6 +3,8 @@ import { dateValue, dayLabel, groupByDay, localDay, slotDetails, timeRange, when
 
 export type Slot = { id: number; starts_at: string; ends_at: string; booked: boolean }
 const headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'AppointmentDesk' }
+// A list instead of <input type="time">: Chrome's time picker ignores step and offers any minute.
+const halfHours = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
 
 // Data comes from ProviderAppointments, which reloads it through onChanged after every save.
 export default function ProviderAvailability({ slots, appointments, onChanged }: { slots: Slot[]; appointments: { starts_at: string; status: string; client_name: string }[]; onChanged: () => Promise<void> }) {
@@ -66,7 +68,10 @@ export default function ProviderAvailability({ slots, appointments, onChanged }:
       {editing && <p className="editing-note">Editing {whenLabel(editing.starts_at, editing.ends_at)}</p>}
       <div className="slot-form">
         <p><label htmlFor="slot-date">Date</label><input id="slot-date" type="date" min={localDay(new Date())} value={date} onChange={event => setDate(event.target.value)} required disabled={busy} /></p>
-        <p><label htmlFor="slot-time">Start time</label><input id="slot-time" type="time" min="00:00" step="1800" value={time} onChange={event => setTime(event.target.value)} required disabled={busy} /></p>
+        <p><label htmlFor="slot-time">Start time</label><select id="slot-time" value={time} onChange={event => setTime(event.target.value)} required disabled={busy}>
+          <option value="">Choose a time</option>
+          {halfHours.map(value => <option key={value} value={value}>{new Date(`2000-01-01T${value}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</option>)}
+        </select></p>
         <button type="submit" disabled={busy}>{busy ? 'Saving...' : editing ? 'Save' : 'Add slot'}</button>
       </div>
       {editing && <button type="button" className="link" disabled={busy} onClick={reset}>Cancel</button>}

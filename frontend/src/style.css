@@ -168,6 +168,7 @@ header > a { white-space: nowrap; }
 .slot-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .slot-form p { flex: 1 1 140px; margin: 0; }
 .slot-form button[type='submit'] { flex: 0 0 auto; width: auto; padding-inline: 20px; }
+.slot-form select { min-height: 50px; padding: 0 15px; border-radius: 8px; font-size: 14px; }
 .availability form { margin: 0 0 24px; }
 .availability form [role='alert'], .availability form .notice { margin: 12px 0 0; }
 .editing-note { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #203c2b; }
