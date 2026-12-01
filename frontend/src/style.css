@@ -168,6 +168,15 @@ header > a { white-space: nowrap; }
 .slot-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .slot-form p { flex: 1 1 140px; margin: 0; }
 .slot-form button[type='submit'] { flex: 0 0 auto; width: auto; padding-inline: 20px; }
+.slot-form select { min-height: 50px; padding: 0 15px; border-radius: 8px; font-size: 14px; }
+/* A short styled list that opens below the field instead of a native list tall enough to cover the page. Browsers without base-select keep the native list. */
+.slot-form select, .slot-form select::picker(select) { appearance: base-select; }
+.slot-form select { display: flex; align-items: center; background: #fff; }
+.slot-form select::picker(select) { max-height: 240px; margin-top: 4px; padding: 4px; border: 1px solid #8a8a88; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / .12); }
+.slot-form option { padding: 8px 10px; border-radius: 6px; font-size: 14px; }
+.slot-form option:hover, .slot-form option:focus-visible { background: #edf3ef; outline: none; }
+.slot-form option:checked { background: #203c2b; color: #fff; }
+.slot-form option::checkmark { display: none; }
 .availability form { margin: 0 0 24px; }
 .availability form [role='alert'], .availability form .notice { margin: 12px 0 0; }
 .editing-note { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #203c2b; }
