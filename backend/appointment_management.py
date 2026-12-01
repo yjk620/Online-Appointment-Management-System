@@ -38,7 +38,8 @@ def update_status(appointment_id):
         return jsonify(error='Invalid request.'), 400
     data = request.get_json(silent=True)
     status = data.get('status') if isinstance(data, dict) else None
-    if status not in ('completed', 'no-show'):
+    # 'scheduled' undoes a recorded outcome, sending the appointment back to Needs an outcome.
+    if status not in ('completed', 'no-show', 'scheduled'):
         return jsonify(error='Choose Completed or No-show.'), 400
     with closing(connect()) as db:
         try:
@@ -50,9 +51,12 @@ def update_status(appointment_id):
             ).fetchone()
             if row is None:
                 return jsonify(error='This appointment was not found.'), 404
-            if row['status'] != 'scheduled':
+            if status == 'scheduled':
+                if row['status'] not in ('completed', 'no-show'):
+                    return jsonify(error='Only completed or no-show appointments can be undone.'), 409
+            elif row['status'] != 'scheduled':
                 return jsonify(error='Only scheduled appointments can change status.'), 409
-            if future_slot(row['starts_at']):
+            elif future_slot(row['starts_at']):
                 return jsonify(error='Wait until the appointment starts before recording its outcome.'), 409
             db.execute('UPDATE appointments SET status=? WHERE id=?', (status, appointment_id))
             db.commit()

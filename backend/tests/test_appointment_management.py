@@ -50,13 +50,24 @@ class AppointmentManagementTest(unittest.TestCase):
         self.assertEqual(self.client.get('/api/appointments/history').json['appointments'][0]['status'], 'cancelled')
 
     def test_validation_and_future_outcomes(self):
-        for value in ('scheduled', 'cancelled', '', None, {}, []):
+        for value in ('cancelled', '', None, {}, []):
             self.assertEqual(self.update(value).status_code, 400)
         self.assertEqual(self.update(headers={}).status_code, 400)
         self.assertEqual(self.update(appointment=999).status_code, 404)
         with closing(sqlite3.connect(self.database)) as db, db:
             db.execute("INSERT INTO appointments VALUES(3,1,1,'scheduled')")
         self.assertEqual(self.update(appointment=3).status_code, 409)
+
+    def test_undo_outcome(self):
+        self.assertEqual(self.update('scheduled').status_code, 409)  # nothing recorded yet
+        self.assertEqual(self.update(appointment=2, status='scheduled').status_code, 409)  # cancelled stays cancelled
+        for outcome in ('completed', 'no-show'):
+            self.assertEqual(self.update(outcome).status_code, 200)
+            self.assertEqual(self.update('scheduled').json['appointment']['status'], 'scheduled')
+        self.identify(self.client, 5)
+        self.assertEqual(self.update('scheduled').status_code, 404)  # another provider's appointment
+        self.identify(self.client, 1)
+        self.assertEqual(self.client.get('/api/appointments/history').json['appointments'][0]['status'], 'scheduled')
 
     def test_role_checks(self):
         for user, expected in ((1, 403), (4, 403), (999, 401)):

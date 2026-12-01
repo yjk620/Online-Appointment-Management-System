@@ -38,7 +38,7 @@ shows them in the viewer's local time zone.
 | PATCH | `/api/provider/availability/<id>` | `starts_at`: moves an open slot. Rules in [AVAILABILITY_EDITING.md](AVAILABILITY_EDITING.md) |
 | DELETE | `/api/provider/availability/<id>` | Removes an open slot |
 | GET | `/api/provider/appointments` | Own appointments in every status, with client details, oldest first |
-| PATCH | `/api/provider/appointments/<id>/status` | `status`: `completed` or `no-show`, once the appointment has started. Can't be changed afterwards |
+| PATCH | `/api/provider/appointments/<id>/status` | `status`: `completed` or `no-show`, once the appointment has started; or `scheduled` to undo a completed or no-show outcome |
 
 ## Admins
 
